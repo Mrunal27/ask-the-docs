@@ -1,7 +1,7 @@
 [project]
 name = "ask-the-docs"
 version = "0.1.0"
-description = "RAG over the Playwright Python docs, with an eval suite and CI quality gate"
+description = "Sports rulebook RAG assistant (soccer, cricket, basketball) with an eval suite and CI quality gate"
 readme = "README.md"
 authors = [
     { name = "Mrunal", email = "mrunalmak27@gmail.com" }

@@ -32,9 +32,9 @@ class Settings(BaseSettings):
     top_k: int = Field(default=5, gt=0)
 
     # --- Storage ---
-    raw_docs_dir: Path = Path("data/raw")
+    corpus_dir: Path = Path("corpus")
     chroma_dir: Path = Path("data/chroma")
-    chroma_collection: str = "playwright_python_docs"
+    chroma_collection: str = "sports_rules"
 
     # --- Logging ---
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"

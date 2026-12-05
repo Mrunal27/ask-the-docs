@@ -1,9 +1,9 @@
-# Ask-the-Docs
+# Ask-the-Docs: Sports Rulebook Assistant
 
-A retrieval-augmented generation (RAG) system that answers questions about the
-[Playwright for Python](https://playwright.dev/python/) docs with cited sources,
-plus an **automated eval suite and CI quality gate** that blocks regressions in
-retrieval and answer quality.
+A retrieval-augmented generation (RAG) system that answers rules questions about
+**soccer, cricket and basketball** with cited sources, plus an **automated eval
+suite and CI quality gate** that blocks regressions in retrieval and answer
+quality.
 
 > **Status:** 🚧 Phase 1 of 8: project scaffold. See [Roadmap](#roadmap).
 
@@ -17,6 +17,12 @@ correctness:
 - **Retrieval metrics:** recall@k, MRR
 - **Generation metrics:** faithfulness, correctness, hallucination rate
 - **CI gate:** a pull request fails if any metric drops below its threshold
+
+Three sports in one index make retrieval deliberately harder. "Offside" is an
+offence in soccer but "off side" is half of the field in cricket, "travel" and
+"carry" mean different things in each sport, and some questions have no answer in
+the rules at all, so the eval suite also tests **cross-sport confusion** and
+**abstention** ("that isn't in the rules").
 
 ## Tech stack
 
@@ -49,10 +55,22 @@ and can be overridden with environment variables or `.env` (see
 [`.env.example`](.env.example)). Invalid values fail fast at startup, and a unit
 test keeps `.env.example` in sync with the real defaults.
 
+## Corpus and license
+
+The documents are English Wikipedia articles about the rules of each sport,
+**pinned to exact revision IDs** and committed under `corpus/`. Pinning keeps the
+golden dataset's ground truth stable, and committing the snapshot means CI never
+depends on the network for documents.
+
+Wikipedia text is licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each corpus file
+records its source article URL and revision ID for attribution. The corpus
+keeps that license; the project's code is licensed separately.
+
 ## Roadmap
 
 - [x] 1. Scaffold: config, tooling, quality gate
-- [ ] 2. Ingestion: load, chunk, embed, store in Chroma
+- [ ] 2. Ingestion: snapshot pinned Wikipedia revisions, chunk, embed, store in Chroma
 - [ ] 3. RAG pipeline: retrieve, build prompt, generate cited answers
 - [ ] 4. API: FastAPI `/ask` and `/health`
 - [ ] 5. Golden dataset: 30 → 150+ Q&A pairs
