@@ -1,0 +1,33 @@
+# --- Python build artifacts ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# --- Virtual environment (recreated by `uv sync`) ---
+.venv/
+
+# --- Tool caches ---
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Secrets: never commit real keys ---
+.env
+.env.*
+!.env.example
+
+# --- Generated data (rebuilt by `make ingest`) ---
+data/
+
+# --- Eval output (rebuilt by `make eval`) ---
+evals/reports/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
