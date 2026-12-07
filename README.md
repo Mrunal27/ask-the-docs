@@ -5,7 +5,7 @@ A retrieval-augmented generation (RAG) system that answers rules questions about
 suite and CI quality gate** that blocks regressions in retrieval and answer
 quality.
 
-> **Status:** 🚧 Phase 3 of 8 done: cited answers from 66 pinned articles (1,468 chunks). See [Roadmap](#roadmap).
+> **Status:** 🚧 Phase 4 of 8 done: cited answers via CLI and HTTP API. See [Roadmap](#roadmap).
 
 ## Why this project
 
@@ -68,6 +68,20 @@ The provided rules don't cover icing...  (not covered by the indexed rules)
 Answers come back as structured output (`answer`, `answerable`, `cited_sources`), so
 citations and abstentions are machine-checkable by the eval suite.
 
+## HTTP API
+
+`make serve` starts the API on http://localhost:8000; interactive docs are at `/docs`.
+
+| Endpoint | Purpose | Errors |
+|----------|---------|--------|
+| `POST /ask` | `{"question": "...", "sport": "cricket", "top_k": 5}` → answer, `answerable`, citations, `latency_ms` | 422 invalid input · 502 model failed · 503 index missing or model busy (`Retry-After`) |
+| `GET /health` | Index size and model names | 503 until `make ingest` has run |
+
+```bash
+curl -X POST localhost:8000/ask -H "Content-Type: application/json" \
+     -d '{"question": "Can a batter be out LBW off a no-ball?", "sport": "cricket"}'
+```
+
 ## Configuration
 
 All settings live in [`src/ask_the_docs/config.py`](src/ask_the_docs/config.py)
@@ -92,7 +106,7 @@ keeps that license; the project's code is licensed separately.
 - [x] 1. Scaffold: config, tooling, quality gate
 - [x] 2. Ingestion: snapshot pinned Wikipedia revisions, chunk, embed, store in Chroma
 - [x] 3. RAG pipeline: retrieve, build prompt, generate cited answers
-- [ ] 4. API: FastAPI `/ask` and `/health`
+- [x] 4. API: FastAPI `/ask` and `/health`
 - [ ] 5. Golden dataset: 30 → 150+ Q&A pairs
 - [ ] 6. Eval suite: retrieval + generation metrics, JSON report
 - [ ] 7. CI gate: GitHub Actions blocks PRs below thresholds

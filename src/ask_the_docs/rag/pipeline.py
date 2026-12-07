@@ -65,6 +65,10 @@ class RagPipeline:
             invalid_citations=[n for n in cited if n not in valid],
         )
 
+    def index_size(self) -> int:
+        """Return how many chunks the retriever can search (for health checks)."""
+        return self._retriever.index_size()
+
 
 def _citation(number: int, scored: ScoredChunk) -> Citation:
     chunk = scored.chunk

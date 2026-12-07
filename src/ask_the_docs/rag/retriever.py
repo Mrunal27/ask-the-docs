@@ -23,3 +23,7 @@ class Retriever:
         [vector] = self._embedder.embed([question])
         k = top_k if top_k is not None else self._top_k
         return self._store.search(vector, k, sport)
+
+    def index_size(self) -> int:
+        """Return how many chunks are searchable (raises if the index is missing)."""
+        return self._store.count()

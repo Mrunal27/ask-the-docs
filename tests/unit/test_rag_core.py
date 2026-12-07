@@ -42,6 +42,10 @@ def test_retrieve_top_k_override_and_sport_filter(retriever: Retriever) -> None:
     assert [r.chunk.sport for r in retriever.retrieve("anything", sport="soccer")] == ["soccer"]
 
 
+def test_index_size_counts_stored_chunks(retriever: Retriever) -> None:
+    assert retriever.index_size() == 7
+
+
 def test_retrieve_rejects_blank_question(retriever: Retriever) -> None:
     with pytest.raises(ValueError, match="empty"):
         retriever.retrieve("   ")
