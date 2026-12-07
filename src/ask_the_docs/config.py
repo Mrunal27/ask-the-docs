@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     chroma_dir: Path = Path("data/chroma")
     chroma_collection: str = "sports_rules"
 
+    # --- Evals ---
+    golden_path: Path = Path("evals/golden.jsonl")
+
     # --- Corpus building (`make corpus` only; nothing else touches the network) ---
     wikipedia_api_url: str = "https://en.wikipedia.org/w/api.php"
     # Wikimedia's robot policy requires contact info in the User-Agent (403 without it).

@@ -5,7 +5,7 @@ A retrieval-augmented generation (RAG) system that answers rules questions about
 suite and CI quality gate** that blocks regressions in retrieval and answer
 quality.
 
-> **Status:** 🚧 Phase 4 of 8 done: cited answers via CLI and HTTP API. See [Roadmap](#roadmap).
+> **Status:** 🚧 Phase 5 of 8 done: cited answers via CLI and HTTP API, plus a verified golden dataset. See [Roadmap](#roadmap).
 
 ## Why this project
 
@@ -82,6 +82,15 @@ curl -X POST localhost:8000/ask -H "Content-Type: application/json" \
      -d '{"question": "Can a batter be out LBW off a no-ball?", "sport": "cricket"}'
 ```
 
+## Golden dataset
+
+[`evals/golden.jsonl`](evals/golden.jsonl) holds 30 hand-checked examples (growing
+to 150+): 21 factual (7 per sport), 3 cross-sport, 2 with no sport named, and 4
+that the rules don't cover, where the right answer is to abstain. Each answerable
+example names the corpus documents that hold the answer and quotes the supporting
+text, and a unit test checks that every quote appears in those documents, so the
+ground truth can't drift from the corpus.
+
 ## Configuration
 
 All settings live in [`src/ask_the_docs/config.py`](src/ask_the_docs/config.py)
@@ -107,7 +116,7 @@ keeps that license; the project's code is licensed separately.
 - [x] 2. Ingestion: snapshot pinned Wikipedia revisions, chunk, embed, store in Chroma
 - [x] 3. RAG pipeline: retrieve, build prompt, generate cited answers
 - [x] 4. API: FastAPI `/ask` and `/health`
-- [ ] 5. Golden dataset: 30 → 150+ Q&A pairs
+- [x] 5. Golden dataset: 30 → 150+ Q&A pairs
 - [ ] 6. Eval suite: retrieval + generation metrics, JSON report
 - [ ] 7. CI gate: GitHub Actions blocks PRs below thresholds
 - [ ] 8. Experiments: chunk size × top-k comparison
