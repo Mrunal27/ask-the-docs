@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     generation_model: str = "claude-haiku-5-5"
     judge_model: str = "claude-sonnet-5-5"
     generation_max_tokens: int = Field(default=4096, gt=0)
+    # Thinking depth/token spend; answering from given sources rarely needs more than low.
+    generation_effort: Literal["low", "medium", "high"] = "low"
 
     # --- Embeddings & chunking (sizes are in characters, not tokens) ---
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"

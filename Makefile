@@ -3,7 +3,7 @@
 # Git Bash and CI. Recipe lines MUST be indented with a TAB, not spaces.
 
 .DEFAULT_GOAL := help
-.PHONY: help install lint format typecheck test test-integration check corpus ingest eval
+.PHONY: help install lint format typecheck test test-integration check corpus ingest ask eval
 
 help:
 	@echo install    - create .venv and install all dependencies from uv.lock
@@ -15,6 +15,7 @@ help:
 	@echo check      - lint + typecheck + test (run before every commit)
 	@echo corpus     - snapshot pinned Wikipedia revisions into corpus/ (network)
 	@echo ingest     - chunk, embed and index corpus/ into Chroma (no document downloads)
+	@echo ask        - ask one question, e.g. make ask Q="Is a batter out LBW off a no-ball?"
 	@echo eval       - run the eval suite (Phase 6)
 
 install:
@@ -44,6 +45,9 @@ corpus:
 
 ingest:
 	uv run python scripts/ingest.py
+
+ask:
+	uv run python scripts/ask.py "$(Q)"
 
 eval:
 	@echo Not implemented yet - arrives in Phase 6

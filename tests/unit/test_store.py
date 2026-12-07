@@ -53,6 +53,27 @@ def test_data_persists_across_store_instances(tmp_path: Path, fake_embedder: Fak
     assert ChunkStore(tmp_path, COLLECTION, fake_embedder).count() == 4
 
 
+def test_search_finds_exact_match_first(store: ChunkStore, fake_embedder: FakeEmbedder) -> None:
+    chunks = make_chunks(5)
+    store.rebuild(chunks)
+    [query] = fake_embedder.embed([chunks[2].text])
+    results = store.search(query, top_k=3)
+    assert len(results) == 3
+    assert results[0].chunk == chunks[2]
+    assert results[0].score > 0.999
+    assert [r.score for r in results] == sorted((r.score for r in results), reverse=True)
+
+
+def test_search_filters_by_sport(store: ChunkStore, fake_embedder: FakeEmbedder) -> None:
+    soccer = make_chunks(1)[0].model_copy(
+        update={"chunk_id": "soccer/x#0", "sport": "soccer", "text": "soccer chunk"}
+    )
+    store.rebuild([*make_chunks(3), soccer])
+    [query] = fake_embedder.embed(["anything"])
+    results = store.search(query, top_k=10, sport="soccer")
+    assert [r.chunk.chunk_id for r in results] == ["soccer/x#0"]
+
+
 def test_embeds_all_chunks_in_one_call(store: ChunkStore, fake_embedder: FakeEmbedder) -> None:
     store.rebuild(make_chunks(10))
     assert fake_embedder.calls == 1

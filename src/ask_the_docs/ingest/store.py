@@ -7,9 +7,20 @@ import chromadb
 import numpy as np
 from chromadb.config import Settings as ChromaSettings
 from chromadb.errors import NotFoundError
+from pydantic import BaseModel, ConfigDict
 
 from ask_the_docs.ingest.chunker import Chunk
+from ask_the_docs.ingest.corpus import Sport
 from ask_the_docs.ingest.embedder import Embedder
+
+
+class ScoredChunk(BaseModel):
+    """A chunk returned by a search, with its cosine similarity to the query."""
+
+    model_config = ConfigDict(frozen=True)
+
+    chunk: Chunk
+    score: float  # cosine similarity: 1.0 = same direction, 0.0 = unrelated
 
 
 class ChunkStore:
@@ -46,6 +57,31 @@ class ChunkStore:
                 metadatas=[_metadata(c) for c in batch],
             )
         return collection.count()
+
+    def search(
+        self, vector: list[float], top_k: int, sport: Sport | None = None
+    ) -> list[ScoredChunk]:
+        """Return the ``top_k`` chunks nearest to ``vector``, best first.
+
+        ``sport`` restricts the search to one sport's chunks via metadata filtering.
+        """
+        result = self._client.get_collection(self._name).query(
+            query_embeddings=np.asarray([vector], dtype=np.float32),
+            n_results=top_k,
+            where={"sport": sport} if sport else None,
+            include=["documents", "metadatas", "distances"],
+        )
+        docs, metas, dists = result["documents"], result["metadatas"], result["distances"]
+        assert docs is not None and metas is not None and dists is not None
+        return [
+            ScoredChunk(
+                chunk=Chunk.model_validate({**meta, "chunk_id": chunk_id, "text": text}),
+                score=1.0 - distance,  # Chroma's cosine distance = 1 - similarity
+            )
+            for chunk_id, text, meta, distance in zip(
+                result["ids"][0], docs[0], metas[0], dists[0], strict=True
+            )
+        ]
 
     def count(self) -> int:
         """Return how many chunks the collection holds."""

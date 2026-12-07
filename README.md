@@ -5,7 +5,7 @@ A retrieval-augmented generation (RAG) system that answers rules questions about
 suite and CI quality gate** that blocks regressions in retrieval and answer
 quality.
 
-> **Status:** 🚧 Phase 2 of 8 done: 66 pinned articles indexed as 1,468 chunks. See [Roadmap](#roadmap).
+> **Status:** 🚧 Phase 3 of 8 done: cited answers from 66 pinned articles (1,468 chunks). See [Roadmap](#roadmap).
 
 ## Why this project
 
@@ -49,6 +49,25 @@ make ingest                  # build the vector index from corpus/ (~1-2 min on 
 
 Run `make` to list every command.
 
+## Example
+
+```text
+$ make ask Q="Can a batter be out LBW off a no-ball?"
+
+No. In cricket, a batter may not be given out leg before wicket (LBW) off a no-ball;
+a batter can only be dismissed off a no-ball by being run out, hitting the ball twice,
+or obstructing the field.
+  [1] No-ball > Effects > Dismissal  (cricket, similarity 0.65)
+      https://en.wikipedia.org/w/index.php?title=No-ball&oldid=1387739919
+
+$ make ask Q="What is the penalty for icing?"
+
+The provided rules don't cover icing...  (not covered by the indexed rules)
+```
+
+Answers come back as structured output (`answer`, `answerable`, `cited_sources`), so
+citations and abstentions are machine-checkable by the eval suite.
+
 ## Configuration
 
 All settings live in [`src/ask_the_docs/config.py`](src/ask_the_docs/config.py)
@@ -72,7 +91,7 @@ keeps that license; the project's code is licensed separately.
 
 - [x] 1. Scaffold: config, tooling, quality gate
 - [x] 2. Ingestion: snapshot pinned Wikipedia revisions, chunk, embed, store in Chroma
-- [ ] 3. RAG pipeline: retrieve, build prompt, generate cited answers
+- [x] 3. RAG pipeline: retrieve, build prompt, generate cited answers
 - [ ] 4. API: FastAPI `/ask` and `/health`
 - [ ] 5. Golden dataset: 30 → 150+ Q&A pairs
 - [ ] 6. Eval suite: retrieval + generation metrics, JSON report
