@@ -25,6 +25,7 @@ class Settings(BaseSettings):
 
     # --- Embeddings & chunking (sizes are in characters, not tokens) ---
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_batch_size: int = Field(default=64, gt=0)
     chunk_size: int = Field(default=1000, gt=0)
     chunk_overlap: int = Field(default=150, ge=0)
 
@@ -35,6 +36,12 @@ class Settings(BaseSettings):
     corpus_dir: Path = Path("corpus")
     chroma_dir: Path = Path("data/chroma")
     chroma_collection: str = "sports_rules"
+
+    # --- Corpus building (`make corpus` only; nothing else touches the network) ---
+    wikipedia_api_url: str = "https://en.wikipedia.org/w/api.php"
+    # Wikimedia's robot policy requires contact info in the User-Agent (403 without it).
+    http_user_agent: str = "ask-the-docs/0.1 (https://github.com/Mrunal27/ask-the-docs)"
+    http_timeout_s: float = Field(default=30.0, gt=0)
 
     # --- Logging ---
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"

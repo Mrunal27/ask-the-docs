@@ -5,7 +5,7 @@ A retrieval-augmented generation (RAG) system that answers rules questions about
 suite and CI quality gate** that blocks regressions in retrieval and answer
 quality.
 
-> **Status:** 🚧 Phase 1 of 8: project scaffold. See [Roadmap](#roadmap).
+> **Status:** 🚧 Phase 2 of 8 done: 66 pinned articles indexed as 1,468 chunks. See [Roadmap](#roadmap).
 
 ## Why this project
 
@@ -44,6 +44,7 @@ git clone https://github.com/Mrunal27/ask-the-docs.git && cd ask-the-docs
 make install                 # create .venv from uv.lock
 cp .env.example .env         # then add your ANTHROPIC_API_KEY
 make check                   # lint + typecheck + tests
+make ingest                  # build the vector index from corpus/ (~1-2 min on CPU)
 ```
 
 Run `make` to list every command.
@@ -70,7 +71,7 @@ keeps that license; the project's code is licensed separately.
 ## Roadmap
 
 - [x] 1. Scaffold: config, tooling, quality gate
-- [ ] 2. Ingestion: snapshot pinned Wikipedia revisions, chunk, embed, store in Chroma
+- [x] 2. Ingestion: snapshot pinned Wikipedia revisions, chunk, embed, store in Chroma
 - [ ] 3. RAG pipeline: retrieve, build prompt, generate cited answers
 - [ ] 4. API: FastAPI `/ask` and `/health`
 - [ ] 5. Golden dataset: 30 → 150+ Q&A pairs

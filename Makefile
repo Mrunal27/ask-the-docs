@@ -3,16 +3,18 @@
 # Git Bash and CI. Recipe lines MUST be indented with a TAB, not spaces.
 
 .DEFAULT_GOAL := help
-.PHONY: help install lint format typecheck test check ingest eval
+.PHONY: help install lint format typecheck test test-integration check corpus ingest eval
 
 help:
 	@echo install    - create .venv and install all dependencies from uv.lock
 	@echo lint       - ruff lint + format check (read-only, used by CI)
 	@echo format     - auto-fix formatting and safe lint issues
-	@echo typecheck  - mypy strict on src and tests
-	@echo test       - run unit tests
+	@echo typecheck  - mypy strict on src, tests and scripts
+	@echo test       - run unit tests (fast, offline)
+	@echo test-integration - tests that load real models (slow, first run downloads)
 	@echo check      - lint + typecheck + test (run before every commit)
-	@echo ingest     - build the vector store (Phase 2)
+	@echo corpus     - snapshot pinned Wikipedia revisions into corpus/ (network)
+	@echo ingest     - chunk, embed and index corpus/ into Chroma (no document downloads)
 	@echo eval       - run the eval suite (Phase 6)
 
 install:
@@ -27,16 +29,21 @@ format:
 	uv run ruff check --fix .
 
 typecheck:
-	uv run mypy src tests
+	uv run mypy src tests scripts
 
 test:
 	uv run pytest
 
+test-integration:
+	uv run pytest -m integration
+
 check: lint typecheck test
 
+corpus:
+	uv run python scripts/build_corpus.py
+
 ingest:
-	@echo Not implemented yet - arrives in Phase 2
-	@exit 1
+	uv run python scripts/ingest.py
 
 eval:
 	@echo Not implemented yet - arrives in Phase 6

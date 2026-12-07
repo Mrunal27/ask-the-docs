@@ -1,0 +1,203 @@
+# Corpus manifest: the single list of source articles (English Wikipedia).
+# `revid` pins an exact revision so the corpus, and the golden dataset built on it,
+# never change underneath us. `make corpus` pins any entry with `revid: null` to the
+# current revision and writes it back here. Titles must be canonical (no redirects).
+articles:
+- sport: soccer
+  title: Laws of the Game (association football)
+  revid: 1383832831
+- sport: soccer
+  title: Offside (association football)
+  revid: 1389705318
+- sport: soccer
+  title: Fouls and misconduct (association football)
+  revid: 1388286475
+- sport: soccer
+  title: Penalty card
+  revid: 1382348309
+- sport: soccer
+  title: Penalty kick (association football)
+  revid: 1388873693
+- sport: soccer
+  title: Free kick (association football)
+  revid: 1389147671
+- sport: soccer
+  title: Throw-in
+  revid: 1382909060
+- sport: soccer
+  title: Goal kick
+  revid: 1372728422
+- sport: soccer
+  title: Corner kick
+  revid: 1388417292
+- sport: soccer
+  title: Kick-off (association football)
+  revid: 1306104355
+- sport: soccer
+  title: Ball in and out of play
+  revid: 1379531770
+- sport: soccer
+  title: Dropped-ball
+  revid: 1337401666
+- sport: soccer
+  title: Football pitch
+  revid: 1384097820
+- sport: soccer
+  title: Referee (association football)
+  revid: 1386719841
+- sport: soccer
+  title: Assistant referee (association football)
+  revid: 1386410336
+- sport: soccer
+  title: Video assistant referee
+  revid: 1388122657
+- sport: soccer
+  title: Substitute (association football)
+  revid: 1389250525
+- sport: soccer
+  title: Penalty shoot-out (association football)
+  revid: 1387714150
+- sport: soccer
+  title: Away goals rule
+  revid: 1371566764
+- sport: cricket
+  title: Laws of Cricket
+  revid: 1389321735
+- sport: cricket
+  title: Dismissal (cricket)
+  revid: 1389315152
+- sport: cricket
+  title: Leg before wicket
+  revid: 1389321804
+- sport: cricket
+  title: Bowled
+  revid: 1389650407
+- sport: cricket
+  title: Caught
+  revid: 1388452018
+- sport: cricket
+  title: Run out
+  revid: 1383759019
+- sport: cricket
+  title: Stumped
+  revid: 1360775913
+- sport: cricket
+  title: Hit wicket
+  revid: 1389386063
+- sport: cricket
+  title: Obstructing the field
+  revid: 1389325681
+- sport: cricket
+  title: Handled the ball
+  revid: 1388026665
+- sport: cricket
+  title: Timed out
+  revid: 1388200281
+- sport: cricket
+  title: No-ball
+  revid: 1387739919
+- sport: cricket
+  title: Wide (cricket)
+  revid: 1385988370
+- sport: cricket
+  title: Bye (cricket)
+  revid: 1388948354
+- sport: cricket
+  title: Leg bye
+  revid: 1389658188
+- sport: cricket
+  title: Penalty run
+  revid: 1389326164
+- sport: cricket
+  title: Free hit
+  revid: 1388537250
+- sport: cricket
+  title: Over (cricket)
+  revid: 1387740102
+- sport: cricket
+  title: Boundary (cricket)
+  revid: 1375655779
+- sport: cricket
+  title: Follow-on
+  revid: 1384826409
+- sport: cricket
+  title: Declaration and forfeiture
+  revid: 1389652788
+- sport: cricket
+  title: Umpire (cricket)
+  revid: 1386465831
+- sport: cricket
+  title: Decision Review System
+  revid: 1388536790
+- sport: cricket
+  title: Duckworth–Lewis–Stern method
+  revid: 1389315336
+- sport: cricket
+  title: Powerplay (cricket)
+  revid: 1388468338
+- sport: cricket
+  title: Fielding restrictions (cricket)
+  revid: 1389316133
+- sport: cricket
+  title: Cricket pitch
+  revid: 1388536408
+- sport: cricket
+  title: Super Over
+  revid: 1388476440
+- sport: cricket
+  title: Ball tampering
+  revid: 1389649774
+- sport: basketball
+  title: Rules of basketball
+  revid: 1387285670
+- sport: basketball
+  title: Traveling (basketball)
+  revid: 1386462932
+- sport: basketball
+  title: Double dribble
+  revid: 1368379252
+- sport: basketball
+  title: Carrying (basketball)
+  revid: 1379989049
+- sport: basketball
+  title: Goaltending (basketball)
+  revid: 1364122739
+- sport: basketball
+  title: Basket interference
+  revid: 1206767732
+- sport: basketball
+  title: Foul (basketball)
+  revid: 1386287816
+- sport: basketball
+  title: Personal foul (basketball)
+  revid: 1380760376
+- sport: basketball
+  title: Technical foul
+  revid: 1387470347
+- sport: basketball
+  title: Flagrant foul
+  revid: 1353624161
+- sport: basketball
+  title: Bonus (basketball)
+  revid: 1378933169
+- sport: basketball
+  title: Free throw
+  revid: 1388677180
+- sport: basketball
+  title: Shot clock
+  revid: 1387929814
+- sport: basketball
+  title: Five-second rule (basketball)
+  revid: 1342777441
+- sport: basketball
+  title: Key (basketball)
+  revid: 1377850804
+- sport: basketball
+  title: Three-point field goal
+  revid: 1386426976
+- sport: basketball
+  title: Jump ball
+  revid: 1386910116
+- sport: basketball
+  title: Basketball court
+  revid: 1386437277
