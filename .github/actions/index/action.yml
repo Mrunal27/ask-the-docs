@@ -1,0 +1,22 @@
+name: Build or restore the vector index
+description: >-
+  Restores the embedding model and Chroma index from cache; runs `make ingest` only
+  when the corpus, ingestion code, settings or dependencies changed.
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: ~/.cache/huggingface
+        key: hf-${{ runner.os }}-${{ hashFiles('src/ask_the_docs/config.py') }}
+        restore-keys: hf-${{ runner.os }}-
+    - id: chroma
+      uses: actions/cache@v4
+      with:
+        path: data/chroma
+        key: >-
+          chroma-${{ runner.os }}-${{ hashFiles('corpus/**', 'src/ask_the_docs/ingest/**',
+          'src/ask_the_docs/config.py', 'uv.lock') }}
+    - if: steps.chroma.outputs.cache-hit != 'true'
+      shell: bash
+      run: make ingest

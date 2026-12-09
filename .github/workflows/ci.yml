@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # "Run workflow" button: full eval on demand
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true # a new push supersedes the running check
+
+env:
+  HF_HUB_DISABLE_TELEMETRY: "1"
+  HF_HUB_DISABLE_PROGRESS_BARS: "1"
+
+jobs:
+  quality:
+    name: Lint, typecheck, unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: make check
+
+  eval-retrieval:
+    name: Retrieval eval + gate (free)
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: ./.github/actions/index
+      - run: make eval-retrieval
+      - name: Quality gate
+        run: make gate
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: eval-retrieval-report
+          path: evals/reports/
+          if-no-files-found: ignore
+
+  eval-full:
+    name: Full eval with LLM judge + gate
+    needs: eval-retrieval
+    # Costs API credits, so: PRs from this repo (fork PRs get no secrets) and manual runs.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: ./.github/actions/index
+      - run: make eval
+      - name: Quality gate
+        run: make gate
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: eval-full-report
+          path: evals/reports/
+          if-no-files-found: ignore
+

@@ -16,8 +16,19 @@ dependencies = [
     "pydantic-settings>=2.16.4",
     "pyyaml>=6.0.4",
     "sentence-transformers>=6.3.0",
+    "torch>=2.15.0",  # direct dependency only so Linux can pull the CPU-only build below
     "uvicorn>=0.55.0",
 ]
+
+# Linux (CI, Docker) gets CPU-only PyTorch (~200 MB) instead of the CUDA build (~2 GB+).
+# Windows and macOS wheels on PyPI are already CPU-only.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]

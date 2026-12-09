@@ -1,0 +1,14 @@
+.git
+.github
+.venv
+.env
+.env.*
+!.env.example
+data
+evals/reports
+**/__pycache__
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.vscode
+tests

@@ -3,7 +3,7 @@
 # Git Bash and CI. Recipe lines MUST be indented with a TAB, not spaces.
 
 .DEFAULT_GOAL := help
-.PHONY: help install lint format typecheck test test-integration check corpus ingest ask serve eval eval-retrieval
+.PHONY: help install lint format typecheck test test-integration check corpus ingest ask serve eval eval-retrieval gate docker-build
 
 help:
 	@echo install    - create .venv and install all dependencies from uv.lock
@@ -19,6 +19,8 @@ help:
 	@echo serve      - start the API at http://localhost:8000 (docs at /docs)
 	@echo eval       - full eval: retrieval + answers + LLM judge (needs API key; ARGS="--limit 5")
 	@echo eval-retrieval - retrieval-only eval: free, no API key
+	@echo gate       - fail if the latest eval report misses evals/thresholds.yaml
+	@echo docker-build - build the API image (bakes in the model and index)
 
 install:
 	uv sync
@@ -59,3 +61,9 @@ eval:
 
 eval-retrieval:
 	uv run python scripts/run_eval.py --retrieval-only $(ARGS)
+
+gate:
+	uv run python scripts/check_gate.py $(ARGS)
+
+docker-build:
+	docker build -t ask-the-docs .

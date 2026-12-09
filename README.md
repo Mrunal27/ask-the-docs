@@ -1,11 +1,13 @@
 # Ask-the-Docs: Sports Rulebook Assistant
 
+[![CI](https://github.com/Mrunal27/ask-the-docs/actions/workflows/ci.yml/badge.svg)](https://github.com/Mrunal27/ask-the-docs/actions/workflows/ci.yml)
+
 A retrieval-augmented generation (RAG) system that answers rules questions about
 **soccer, cricket and basketball** with cited sources, plus an **automated eval
 suite and CI quality gate** that blocks regressions in retrieval and answer
 quality.
 
-> **Status:** 🚧 Phase 6 of 8 done: cited answers via CLI and HTTP API, a verified golden dataset and an eval suite. See [Roadmap](#roadmap).
+> **Status:** 🚧 Phase 7 of 8 done: cited answers via CLI, HTTP API and Docker, an eval suite, and a CI gate that blocks quality regressions. See [Roadmap](#roadmap).
 
 ## Why this project
 
@@ -34,6 +36,7 @@ the rules at all, so the eval suite also tests **cross-sport confusion** and
 | Embeddings     | sentence-transformers `all-MiniLM-L6-v2` (local, free) |
 | Generation     | Claude API (Anthropic SDK)                     |
 | Quality        | pytest, ruff, mypy (strict), GitHub Actions    |
+| Packaging      | Docker (model and index baked into the image)  |
 
 ## Quickstart
 
@@ -127,6 +130,38 @@ valid source, and that the "basketball team size" failure is a generation
 problem (the right documents are retrieved, but the fact is only mentioned in
 passing and the model abstains), not a retrieval one.
 
+## CI quality gate
+
+Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml):
+
+| Job | Runs on | Fails when |
+|-----|---------|------------|
+| Lint, typecheck, unit tests | every push and PR | ruff, mypy `--strict` or pytest fails |
+| Retrieval eval + gate | every push and PR (free) | hit@k, recall@k or MRR drops below its threshold |
+| Full eval + gate | PRs from this repo, manual runs | correctness, faithfulness, abstention or hallucination rate misses its threshold, or any example errors |
+
+Bounds live in [`evals/thresholds.yaml`](evals/thresholds.yaml), a little below the
+baseline so normal LLM variance doesn't fail builds, and are raised when a change
+improves the system. `make gate` applies them to the latest report locally; in CI
+the pass/fail table appears on the run's summary page and the JSON report is
+attached as an artifact. The vector index is cached and rebuilt only when the
+corpus, ingestion code, settings or dependencies change.
+
+Sanity check of the gate itself: a retrieval run with `top_k=1` drops hit@k to
+80.8% and recall@k to 75.0%, and the gate fails.
+
+## Docker
+
+```bash
+make docker-build
+docker run -p 8000:8000 --env-file .env ask-the-docs
+```
+
+The embedding model and vector index are built into the image (the corpus is
+pinned, so the build is reproducible). The container needs no volume, makes no
+network calls except to the Claude API, runs as a non-root user and reports
+readiness through `/health`.
+
 ## Configuration
 
 All settings live in [`src/ask_the_docs/config.py`](src/ask_the_docs/config.py)
@@ -154,5 +189,5 @@ keeps that license; the project's code is licensed separately.
 - [x] 4. API: FastAPI `/ask` and `/health`
 - [x] 5. Golden dataset: 30 → 150+ Q&A pairs
 - [x] 6. Eval suite: retrieval + generation metrics, JSON report
-- [ ] 7. CI gate: GitHub Actions blocks PRs below thresholds
+- [x] 7. CI gate: GitHub Actions blocks PRs below thresholds
 - [ ] 8. Experiments: chunk size × top-k comparison

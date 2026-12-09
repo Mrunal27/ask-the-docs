@@ -1,0 +1,28 @@
+# Quality gate: an eval report must meet every bound below or CI fails.
+#
+# Baseline at 7eabd19 (30 examples, chunk_size 1000, top_k 5):
+#   hit@k 100%  recall@k 94.9%  MRR 87.0%  abstention 96.7%
+#   correctness 93.3%  faithfulness 96.0%  hallucination 4.0%
+#
+# Bounds sit a little below the baseline. Retrieval is deterministic, so its margin
+# is small; generation and judging vary from run to run, so they get more room
+# (with 30 examples, one flipped verdict moves a metric by about 3 points).
+# Raise a bound when a change makes the system better, so the gain is locked in.
+# Generation metrics are skipped in retrieval-only runs.
+
+overall:
+  examples: {min: 30}             # a --limit or --category run can't pass the gate
+  errors: {max: 0}                # every example must run; errors hide failures
+  hit_rate: {min: 0.95}           # baseline 100%: at most one example misses entirely
+  recall_at_k: {min: 0.90}        # baseline 94.9%
+  mrr: {min: 0.80}                # baseline 87.0%
+  abstention_accuracy: {min: 0.90} # baseline 96.7%: up to 3 wrong answer/abstain calls
+  correctness: {min: 0.85}        # baseline 93.3%: allows about 2 extra misses
+  faithfulness: {min: 0.90}       # baseline 96.0%
+  hallucination_rate: {max: 0.10} # baseline 4.0%; the metric users feel most
+
+by_category:
+  unanswerable:
+    correctness: {min: 0.75}      # at most 1 of 4 out-of-scope questions answered anyway
+  cross_sport:
+    hit_rate: {min: 1.0}          # the whole point of the category: find the right sport

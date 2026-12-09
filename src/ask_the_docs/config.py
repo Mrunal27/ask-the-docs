@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     # --- Evals ---
     golden_path: Path = Path("evals/golden.jsonl")
     eval_reports_dir: Path = Path("evals/reports")
+    thresholds_path: Path = Path("evals/thresholds.yaml")
     eval_concurrency: int = Field(default=4, gt=0)  # parallel examples; bounded by API rate limits
 
     # --- Corpus building (`make corpus` only; nothing else touches the network) ---
