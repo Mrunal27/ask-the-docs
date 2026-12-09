@@ -71,22 +71,49 @@ class ClaudeGenerator:
 
     def generate(self, system: str, user: str) -> GeneratedAnswer:
         """Call Claude once and validate its JSON reply."""
-        output_config: OutputConfigParam = {
-            "effort": self._effort,
-            "format": {"type": "json_schema", "schema": ANSWER_SCHEMA},
-        }
-        response = self._client.messages.create(
+        text = request_json(
+            self._client,
             model=self._model,
             max_tokens=self._max_tokens,
+            effort=self._effort,
             system=system,
-            messages=[{"role": "user", "content": user}],
-            output_config=output_config,
+            user=user,
+            schema=ANSWER_SCHEMA,
         )
-        if response.stop_reason == "refusal":
-            raise GenerationError("Claude declined to answer this request")
-        if response.stop_reason == "max_tokens":
-            raise GenerationError("Answer was cut off; raise GENERATION_MAX_TOKENS")
-        text = next((block.text for block in response.content if block.type == "text"), None)
-        if text is None:
-            raise GenerationError(f"No text in response (stop_reason={response.stop_reason})")
         return GeneratedAnswer.model_validate_json(text)
+
+
+def request_json(
+    client: anthropic.Anthropic,
+    *,
+    model: str,
+    max_tokens: int,
+    effort: Effort,
+    system: str,
+    user: str,
+    schema: dict[str, object],
+) -> str:
+    """Make one structured-output call and return the JSON text Claude produced.
+
+    Shared by the generator and the eval judge so both handle refusals and
+    truncation the same way.
+    """
+    output_config: OutputConfigParam = {
+        "effort": effort,
+        "format": {"type": "json_schema", "schema": schema},
+    }
+    response = client.messages.create(
+        model=model,
+        max_tokens=max_tokens,
+        system=system,
+        messages=[{"role": "user", "content": user}],
+        output_config=output_config,
+    )
+    if response.stop_reason == "refusal":
+        raise GenerationError("Claude declined to answer this request")
+    if response.stop_reason == "max_tokens":
+        raise GenerationError("Reply was cut off; raise the max_tokens setting")
+    text = next((block.text for block in response.content if block.type == "text"), None)
+    if text is None:
+        raise GenerationError(f"No text in response (stop_reason={response.stop_reason})")
+    return text

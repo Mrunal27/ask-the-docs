@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     generation_model: str = "claude-haiku-5-5"
     judge_model: str = "claude-sonnet-5-5"
+    judge_max_tokens: int = Field(default=4096, gt=0)
+    # Grading needs more care than answering, so the judge thinks harder by default.
+    judge_effort: Literal["low", "medium", "high"] = "medium"
     generation_max_tokens: int = Field(default=4096, gt=0)
     # Thinking depth/token spend; answering from given sources rarely needs more than low.
     generation_effort: Literal["low", "medium", "high"] = "low"
@@ -41,6 +44,8 @@ class Settings(BaseSettings):
 
     # --- Evals ---
     golden_path: Path = Path("evals/golden.jsonl")
+    eval_reports_dir: Path = Path("evals/reports")
+    eval_concurrency: int = Field(default=4, gt=0)  # parallel examples; bounded by API rate limits
 
     # --- Corpus building (`make corpus` only; nothing else touches the network) ---
     wikipedia_api_url: str = "https://en.wikipedia.org/w/api.php"

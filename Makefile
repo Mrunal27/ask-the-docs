@@ -3,7 +3,7 @@
 # Git Bash and CI. Recipe lines MUST be indented with a TAB, not spaces.
 
 .DEFAULT_GOAL := help
-.PHONY: help install lint format typecheck test test-integration check corpus ingest ask serve eval
+.PHONY: help install lint format typecheck test test-integration check corpus ingest ask serve eval eval-retrieval
 
 help:
 	@echo install    - create .venv and install all dependencies from uv.lock
@@ -17,7 +17,8 @@ help:
 	@echo ingest     - chunk, embed and index corpus/ into Chroma (no document downloads)
 	@echo ask        - ask one question, e.g. make ask Q="Is a batter out LBW off a no-ball?"
 	@echo serve      - start the API at http://localhost:8000 (docs at /docs)
-	@echo eval       - run the eval suite (Phase 6)
+	@echo eval       - full eval: retrieval + answers + LLM judge (needs API key; ARGS="--limit 5")
+	@echo eval-retrieval - retrieval-only eval: free, no API key
 
 install:
 	uv sync
@@ -54,5 +55,7 @@ serve:
 	uv run uvicorn ask_the_docs.api.main:create_app --factory --reload
 
 eval:
-	@echo Not implemented yet - arrives in Phase 6
-	@exit 1
+	uv run python scripts/run_eval.py $(ARGS)
+
+eval-retrieval:
+	uv run python scripts/run_eval.py --retrieval-only $(ARGS)

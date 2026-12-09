@@ -5,7 +5,7 @@ A retrieval-augmented generation (RAG) system that answers rules questions about
 suite and CI quality gate** that blocks regressions in retrieval and answer
 quality.
 
-> **Status:** 🚧 Phase 5 of 8 done: cited answers via CLI and HTTP API, plus a verified golden dataset. See [Roadmap](#roadmap).
+> **Status:** 🚧 Phase 6 of 8 done: cited answers via CLI and HTTP API, a verified golden dataset and an eval suite. See [Roadmap](#roadmap).
 
 ## Why this project
 
@@ -91,6 +91,42 @@ example names the corpus documents that hold the answer and quotes the supportin
 text, and a unit test checks that every quote appears in those documents, so the
 ground truth can't drift from the corpus.
 
+## Eval suite
+
+```bash
+make eval-retrieval   # retrieval metrics only: free, offline, ~20 s
+make eval             # + generated answers graded by an LLM judge (needs API key)
+make eval ARGS="--limit 5 --category factual"
+```
+
+Each run prints a table and writes a JSON report (settings, git commit, every
+example's answer and verdict) to `evals/reports/`.
+
+| Metric | Meaning |
+|--------|---------|
+| hit@k | an expected source document is among the top-k chunks |
+| recall@k | share of expected source documents in the top-k |
+| MRR | 1 / rank of the first chunk from an expected document |
+| abstention accuracy | answered when the corpus covers the question, abstained when it doesn't |
+| correctness | answer agrees with the golden answer (LLM judge), or abstained correctly |
+| faithfulness | every claim is supported by the retrieved sources (LLM judge) |
+| hallucination rate | share of answers with unsupported claims, including answers to unanswerable questions |
+
+The judge (Claude Sonnet) sees exactly the sources the generator (Claude Haiku)
+saw, plus the reference answer, and returns structured verdicts with a reason.
+Retrieval runs without a sport filter so cross-sport confusion is measured.
+
+Baseline (30 examples, chunk size 1000, top-k 5):
+
+| hit@k | recall@k | MRR | abstention | correctness | faithfulness | hallucination |
+|------:|---------:|----:|-----------:|------------:|-------------:|--------------:|
+| 100% | 94.9% | 87.0% | 96.7% | 93.3% | 96.0% | 4.0% |
+
+The suite has already earned its keep: it showed a golden label was missing a
+valid source, and that the "basketball team size" failure is a generation
+problem (the right documents are retrieved, but the fact is only mentioned in
+passing and the model abstains), not a retrieval one.
+
 ## Configuration
 
 All settings live in [`src/ask_the_docs/config.py`](src/ask_the_docs/config.py)
@@ -117,6 +153,6 @@ keeps that license; the project's code is licensed separately.
 - [x] 3. RAG pipeline: retrieve, build prompt, generate cited answers
 - [x] 4. API: FastAPI `/ask` and `/health`
 - [x] 5. Golden dataset: 30 → 150+ Q&A pairs
-- [ ] 6. Eval suite: retrieval + generation metrics, JSON report
+- [x] 6. Eval suite: retrieval + generation metrics, JSON report
 - [ ] 7. CI gate: GitHub Actions blocks PRs below thresholds
 - [ ] 8. Experiments: chunk size × top-k comparison

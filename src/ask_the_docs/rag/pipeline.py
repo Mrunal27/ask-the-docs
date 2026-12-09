@@ -84,16 +84,25 @@ def _citation(number: int, scored: ScoredChunk) -> Citation:
     )
 
 
-def build_pipeline(settings: Settings) -> RagPipeline:
-    """Assemble the production pipeline from settings (loads the embedding model)."""
+def build_retriever(settings: Settings) -> Retriever:
+    """Assemble the production retriever from settings (loads the embedding model)."""
     embedder = SentenceTransformerEmbedder(settings.embedding_model, settings.embedding_batch_size)
     store = ChunkStore(settings.chroma_dir, settings.chroma_collection, embedder)
+    return Retriever(embedder, store, settings.top_k)
+
+
+def anthropic_client(settings: Settings) -> anthropic.Anthropic:
+    """Create the Claude client; with no key in settings the SDK reads ANTHROPIC_API_KEY."""
     key = settings.anthropic_api_key
-    client = anthropic.Anthropic(api_key=key.get_secret_value() if key else None)
+    return anthropic.Anthropic(api_key=key.get_secret_value() if key else None)
+
+
+def build_pipeline(settings: Settings) -> RagPipeline:
+    """Assemble the production pipeline from settings (loads the embedding model)."""
     generator = ClaudeGenerator(
-        client,
+        anthropic_client(settings),
         model=settings.generation_model,
         max_tokens=settings.generation_max_tokens,
         effort=settings.generation_effort,
     )
-    return RagPipeline(Retriever(embedder, store, settings.top_k), generator)
+    return RagPipeline(build_retriever(settings), generator)
