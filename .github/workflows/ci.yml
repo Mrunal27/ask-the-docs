@@ -33,6 +33,8 @@ jobs:
     name: Retrieval eval + gate (free)
     needs: quality
     runs-on: ubuntu-latest
+    env:
+      TOP_K: "1" # DEMO: simulates a bad config change; unit tests can't see it
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2  # publishes exact tags only (no moving v10)
