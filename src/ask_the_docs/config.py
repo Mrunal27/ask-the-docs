@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     chunk_overlap: int = Field(default=150, ge=0)
 
     # --- Retrieval ---
-    top_k: int = Field(default=5, gt=0)
+    top_k: int = Field(default=1, gt=0)  # DEMO: deliberately weakened to show the gate fail
 
     # --- Storage ---
     corpus_dir: Path = Path("corpus")
